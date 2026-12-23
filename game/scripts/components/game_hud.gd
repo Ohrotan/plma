@@ -3,7 +3,7 @@ extends VBoxContainer
 ## - Shared overheat gauge (0~100%) and player state badge
 ## - Play countdown timer (from GameRules.STAGE_TIME_LIMIT_SECONDS)
 ## - "미룬거 끝내기" button under the timer to open a deferred popup at random
-## - Small dev buttons ("dev 과열", "dev 게임 통과", "dev 시간 초과") on the bottom-right under the gauge
+## - Small dev buttons ("dev 팝업게임", "dev 팝업멈추기", "dev 과열", "dev 게임 통과", "dev 시간 초과") on the bottom-right under the gauge
 
 @onready var overheat_title_label: Label = %OverheatTitleLabel
 @onready var game_name_label: Label = %GameNameLabel
@@ -12,6 +12,8 @@ extends VBoxContainer
 @onready var overheat_bar: ProgressBar = %OverheatBar
 @onready var timer_label: Label = %TimerLabel
 @onready var resolve_deferred_button: Button = %ResolveDeferredButton
+@onready var dev_popup_button: Button = %DevPopupButton
+@onready var dev_popup_stop_button: Button = %DevPopupStopButton
 @onready var dev_overheat_button: Button = %DevOverheatButton
 @onready var dev_pass_button: Button = %DevPassButton
 @onready var dev_timeout_button: Button = %DevTimeoutButton
@@ -26,6 +28,8 @@ func _ready() -> void:
 	GameSession.timer_updated.connect(_on_timer_updated)
 	GameSession.stickers_changed.connect(_on_stickers_changed)
 	resolve_deferred_button.pressed.connect(_on_resolve_deferred_pressed)
+	dev_popup_button.pressed.connect(_on_dev_popup_pressed)
+	dev_popup_stop_button.pressed.connect(_on_dev_popup_stop_pressed)
 	dev_overheat_button.pressed.connect(_on_dev_overheat_pressed)
 	dev_pass_button.pressed.connect(_on_dev_pass_pressed)
 	dev_timeout_button.pressed.connect(_on_dev_timeout_pressed)
@@ -53,6 +57,8 @@ func _apply_translations() -> void:
 	var name_key := GameSession.get_game_name_locale_key(GameSession.current_game)
 	game_name_label.text = "" if name_key.is_empty() else LocaleService.t(name_key)
 	resolve_deferred_button.text = LocaleService.t("game.deferred.resolve_button")
+	dev_popup_button.text = LocaleService.t("game.dev.popup_button")
+	dev_popup_stop_button.text = LocaleService.t("game.dev.popup_stop_button")
 	dev_overheat_button.text = LocaleService.t("game.dev.overheat_button")
 	dev_pass_button.text = LocaleService.t("game.dev.pass_button")
 	dev_timeout_button.text = LocaleService.t("game.dev.timeout_button")
@@ -105,6 +111,14 @@ func _on_stickers_changed(stickers: Array) -> void:
 
 func _on_resolve_deferred_pressed() -> void:
 	GameSession.request_open_deferred_popup()
+
+
+func _on_dev_popup_pressed() -> void:
+	GameSession.request_open_popup()
+
+
+func _on_dev_popup_stop_pressed() -> void:
+	GameSession.stop_popup_schedule()
 
 
 func _on_dev_overheat_pressed() -> void:

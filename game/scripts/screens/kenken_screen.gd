@@ -5,6 +5,7 @@ extends Control
 
 @onready var kenken_board: Control = %KenKenBoard
 @onready var status_label: Label = %StatusLabel
+@onready var note_toggle_button: Button = %NoteToggleButton
 @onready var keypad_grid: GridContainer = %KeypadGrid
 
 var _clear_button: Button
@@ -16,6 +17,7 @@ func _ready() -> void:
 	kenken_board.puzzle_solved.connect(_on_puzzle_solved)
 	kenken_board.cell_changed.connect(_on_cell_changed)
 	kenken_board.state_modified.connect(_on_board_state_modified)
+	note_toggle_button.toggled.connect(_on_note_mode_toggled)
 
 	if not kenken_board.load_puzzle_file(puzzle_path):
 		_has_load_error = true
@@ -71,7 +73,26 @@ func _create_keypad_button(label_text: String, bg_color: Color) -> Button:
 	return btn
 
 
+func _update_note_button_style() -> void:
+	var on: bool = kenken_board.is_note_mode()
+	note_toggle_button.text = LocaleService.t("game.kenken.note_on" if on else "game.kenken.note_off")
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.20, 0.38, 0.56, 1.0) if on else Color(0.16, 0.18, 0.25, 1.0)
+	style.border_color = Color(0.49, 0.77, 1.0, 1.0) if on else Color(0.36, 0.40, 0.52, 0.9)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 20
+	style.content_margin_top = 8
+	style.content_margin_right = 20
+	style.content_margin_bottom = 8
+	note_toggle_button.add_theme_stylebox_override("normal", style)
+	note_toggle_button.add_theme_stylebox_override("hover", style)
+	note_toggle_button.add_theme_stylebox_override("pressed", style)
+	note_toggle_button.add_theme_stylebox_override("focus", style)
+
+
 func _apply_translations() -> void:
+	_update_note_button_style()
 	if _clear_button != null:
 		_clear_button.text = LocaleService.t("game.kenken.clear_button")
 	if _has_load_error:
@@ -84,6 +105,11 @@ func _apply_translations() -> void:
 
 func _on_locale_changed(_new_locale: String) -> void:
 	_apply_translations()
+
+
+func _on_note_mode_toggled(toggled_on: bool) -> void:
+	kenken_board.set_note_mode(toggled_on)
+	_update_note_button_style()
 
 
 func _on_number_pressed(num: int) -> void:

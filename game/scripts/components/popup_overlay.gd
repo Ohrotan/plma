@@ -43,6 +43,8 @@ func _ready() -> void:
 	dev_pass_button.pressed.connect(_on_dev_pass_pressed)
 	LocaleService.locale_changed.connect(_on_locale_changed)
 	GameSession.stickers_changed.connect(_on_stickers_changed)
+	GameSession.open_popup_requested.connect(_on_open_popup_requested)
+	GameSession.popup_schedule_stopped.connect(_on_popup_schedule_stopped)
 	GameSession.open_deferred_popup_requested.connect(_on_open_deferred_popup_requested)
 	GameSession.stage_failed_stay_current.connect(_on_stage_failed_stay_current)
 
@@ -77,6 +79,9 @@ func _apply_translations() -> void:
 
 
 func _schedule_next_popup() -> void:
+	if GameSession.is_popup_schedule_stopped:
+		_is_scheduled = false
+		return
 	_spawn_countdown = _rng.randf_range(
 		GameRulesScript.get_popup_min_delay(),
 		GameRulesScript.get_popup_max_delay()
@@ -173,9 +178,11 @@ func _render_stickers(stickers: Array) -> void:
 		child.queue_free()
 
 	var viewport_size := get_viewport_rect().size
+	var sticker_number: int = 0
 	for raw in stickers:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
+		sticker_number += 1
 		var data := raw as Dictionary
 		var sticker := PanelContainer.new()
 		sticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -200,7 +207,7 @@ func _render_stickers(stickers: Array) -> void:
 
 		var badge := Label.new()
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		badge.text = "[%s]" % LocaleService.t("popup.sticker_title")
+		badge.text = "[%s%d]" % [LocaleService.t("popup.sticker_title"), sticker_number]
 		badge.add_theme_font_size_override("font_size", 18)
 		badge.add_theme_color_override("font_color", Color(0.55, 0.14, 0.18, 1.0))
 		vbox.add_child(badge)
@@ -238,6 +245,14 @@ func _on_popup_game_completed() -> void:
 
 func _on_popup_game_hint_changed(new_hint_text: String) -> void:
 	hint_label.text = new_hint_text
+
+
+func _on_open_popup_requested() -> void:
+	_open_popup()
+
+
+func _on_popup_schedule_stopped() -> void:
+	_is_scheduled = false
 
 
 func _on_open_deferred_popup_requested(sticker: Dictionary) -> void:

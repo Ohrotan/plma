@@ -12,6 +12,8 @@ signal max_overheat_reached()
 signal timer_updated(remaining_seconds: float)
 signal stage_failed_stay_current(game_id: int)
 signal stickers_changed(stickers: Array)
+signal open_popup_requested()
+signal popup_schedule_stopped()
 signal open_deferred_popup_requested(sticker: Dictionary)
 signal crisis_started()
 signal crisis_resumed()
@@ -46,6 +48,7 @@ var is_run_active: bool = false
 var is_timer_running: bool = false
 var is_timer_paused: bool = false
 var is_popup_open: bool = false
+var is_popup_schedule_stopped: bool = false
 var is_crisis_active: bool = false
 var held_stickers: Array[Dictionary] = []
 
@@ -169,6 +172,17 @@ func remove_held_sticker(sticker_id: int) -> void:
 			return
 
 
+func request_open_popup() -> void:
+	open_popup_requested.emit()
+
+
+func stop_popup_schedule() -> void:
+	if is_popup_schedule_stopped:
+		return
+	is_popup_schedule_stopped = true
+	popup_schedule_stopped.emit()
+
+
 func request_open_deferred_popup() -> void:
 	if held_stickers.is_empty():
 		return
@@ -284,6 +298,7 @@ func _reset_progress() -> void:
 	time_remaining = GameRulesScript.STAGE_TIME_LIMIT_SECONDS
 	is_timer_paused = false
 	is_popup_open = false
+	is_popup_schedule_stopped = false
 	is_crisis_active = false
 	held_stickers.clear()
 	_saved_game_states.clear()

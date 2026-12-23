@@ -1,6 +1,7 @@
 class_name KenKenBoard
 extends Control
 ## Renders and manages a playable KenKen board loaded from a .txt file.
+## Supports per-cell candidate memo notes (1..size) and state export/import for resuming later.
 
 signal puzzle_loaded(file_path: String)
 signal puzzle_solved()
@@ -27,16 +28,20 @@ const COLOR_BORDER_SELECTED := Color(0.95, 0.84, 0.56, 1.0)
 const COLOR_TEXT_GIVEN := Color(0.96, 0.96, 0.98, 1.0)
 const COLOR_TEXT_INPUT := Color(0.49, 0.77, 1.0, 1.0)
 const COLOR_TEXT_CONFLICT := Color(1.0, 0.45, 0.45, 1.0)
+const COLOR_TEXT_NOTE := Color(0.76, 0.84, 0.96, 0.92)
 
 var _size: int = 0
 var _given_grid: Array = []
 var _grid: Array = []
+var _notes: Array = []
 var _cages: Array = []
 var _cell_cage_index: Array = []
 var _cell_cage_label: Array = []
 var _cell_buttons: Array = []
+var _note_labels: Array = []
 var _selected_row: int = -1
 var _selected_col: int = -1
+var _note_mode: bool = false
 var _is_solved: bool = false
 var _frame: PanelContainer
 var _grid_container: GridContainer
@@ -51,22 +56,27 @@ func load_puzzle_file(file_path: String) -> bool:
 	_cages = data["cages"]
 	_given_grid.clear()
 	_grid.clear()
+	_notes.clear()
 	_cell_cage_index.clear()
 	_cell_cage_label.clear()
 
 	for r in range(_size):
 		var given_row: Array[int] = []
 		var work_row: Array[int] = []
+		var notes_row: Array = []
 		var cage_row: Array[int] = []
 		var label_row: Array[String] = []
 		for c in range(_size):
 			var value := int(data["grid"][r][c])
+			var cell_notes: Array[int] = []
 			given_row.append(value)
 			work_row.append(value)
+			notes_row.append(cell_notes)
 			cage_row.append(0)
 			label_row.append("")
 		_given_grid.append(given_row)
 		_grid.append(work_row)
+		_notes.append(notes_row)
 		_cell_cage_index.append(cage_row)
 		_cell_cage_label.append(label_row)
 
@@ -97,14 +107,26 @@ func get_board_size() -> int:
 	return _size
 
 
+func set_note_mode(enabled: bool) -> void:
+	_note_mode = enabled
+
+
+func is_note_mode() -> bool:
+	return _note_mode
+
+
 func export_state() -> Dictionary:
 	var saved_grid: Array = []
+	var saved_notes: Array = []
 	for r in range(_size):
 		var row: Array[int] = []
+		var notes_row: Array = []
 		for c in range(_size):
 			row.append(int(_grid[r][c]))
+			notes_row.append((_notes[r][c] as Array).duplicate())
 		saved_grid.append(row)
-	return {"grid": saved_grid}
+		saved_notes.append(notes_row)
+	return {"grid": saved_grid, "notes": saved_notes}
 
 
 func import_state(state: Dictionary) -> void:
@@ -116,7 +138,19 @@ func import_state(state: Dictionary) -> void:
 			for c in range(_size):
 				if int(_given_grid[r][c]) == 0:
 					_grid[r][c] = int(saved_grid[r][c])
-		_refresh_visuals()
+	var saved_notes: Variant = state.get("notes", [])
+	if typeof(saved_notes) == TYPE_ARRAY and (saved_notes as Array).size() == _size:
+		for r in range(_size):
+			for c in range(_size):
+				var cell_notes: Array[int] = []
+				if int(_given_grid[r][c]) == 0 and typeof(saved_notes[r][c]) == TYPE_ARRAY:
+					for n in (saved_notes[r][c] as Array):
+						var ni := int(n)
+						if ni >= 1 and ni <= _size and not cell_notes.has(ni):
+							cell_notes.append(ni)
+					cell_notes.sort()
+				_notes[r][c] = cell_notes
+	_refresh_visuals()
 
 
 func input_number(number: int) -> void:
@@ -126,10 +160,35 @@ func input_number(number: int) -> void:
 		return
 
 	var sanitized := clampi(number, 0, _size)
-	if int(_grid[_selected_row][_selected_col]) == sanitized:
+	var cell_notes: Array = _notes[_selected_row][_selected_col]
+
+	if sanitized == 0:
+		var cleared_any := int(_grid[_selected_row][_selected_col]) != 0 or not cell_notes.is_empty()
+		if not cleared_any:
+			return
+		_grid[_selected_row][_selected_col] = 0
+		cell_notes.clear()
+		_refresh_visuals()
+		cell_changed.emit(_selected_row, _selected_col, 0, false)
+		state_modified.emit()
+		return
+
+	if _note_mode:
+		_grid[_selected_row][_selected_col] = 0
+		if cell_notes.has(sanitized):
+			cell_notes.erase(sanitized)
+		else:
+			cell_notes.append(sanitized)
+			cell_notes.sort()
+		_refresh_visuals()
+		state_modified.emit()
+		return
+
+	if int(_grid[_selected_row][_selected_col]) == sanitized and cell_notes.is_empty():
 		return
 
 	_grid[_selected_row][_selected_col] = sanitized
+	cell_notes.clear()
 	var is_wrong := false
 	if sanitized != 0:
 		var cage_idx := int(_cell_cage_index[_selected_row][_selected_col])
@@ -174,14 +233,27 @@ func _rebuild_board_ui() -> void:
 	_frame.add_child(_grid_container)
 
 	_cell_buttons.clear()
+	_note_labels.clear()
 	for r in range(_size):
 		var row_buttons: Array = []
+		var row_notes: Array = []
 		for c in range(_size):
 			var btn := Button.new()
 			btn.custom_minimum_size = CELL_SIZE
 			btn.focus_mode = Control.FOCUS_NONE
 			btn.add_theme_font_size_override("font_size", 46)
 			btn.pressed.connect(_on_cell_pressed.bind(r, c))
+
+			var note_lbl := Label.new()
+			note_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+			note_lbl.offset_top = 22.0
+			note_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			note_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			note_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			note_lbl.add_theme_font_size_override("font_size", 18)
+			note_lbl.add_theme_color_override("font_color", COLOR_TEXT_NOTE)
+			note_lbl.add_theme_constant_override("line_spacing", -4)
+			btn.add_child(note_lbl)
 
 			var clue_text := str(_cell_cage_label[r][c])
 			if not clue_text.is_empty():
@@ -195,7 +267,9 @@ func _rebuild_board_ui() -> void:
 
 			_grid_container.add_child(btn)
 			row_buttons.append(btn)
+			row_notes.append(note_lbl)
 		_cell_buttons.append(row_buttons)
+		_note_labels.append(row_notes)
 
 	custom_minimum_size = _frame.get_combined_minimum_size()
 
@@ -206,10 +280,26 @@ func _on_cell_pressed(row: int, col: int) -> void:
 	_refresh_visuals()
 
 
+func _format_notes(notes: Array) -> String:
+	if notes.is_empty():
+		return ""
+	var cols := ceili(sqrt(float(_size)))
+	var rows := ceili(float(_size) / float(cols))
+	var lines: Array[String] = []
+	for line_idx in range(rows):
+		var parts: Array[String] = []
+		for col_idx in range(cols):
+			var d := line_idx * cols + col_idx + 1
+			parts.append(str(d) if (d <= _size and notes.has(d)) else " ")
+		lines.append(" ".join(parts))
+	return "\n".join(lines)
+
+
 func _refresh_visuals() -> void:
 	for r in range(_size):
 		for c in range(_size):
 			var btn: Button = _cell_buttons[r][c]
+			var note_lbl: Label = _note_labels[r][c]
 			var value := int(_grid[r][c])
 			var is_given := int(_given_grid[r][c]) != 0
 			var is_selected := (r == _selected_row and c == _selected_col)
@@ -217,6 +307,11 @@ func _refresh_visuals() -> void:
 			var cage_idx := int(_cell_cage_index[r][c])
 
 			btn.text = "" if value == 0 else str(value)
+			if value == 0:
+				note_lbl.text = _format_notes(_notes[r][c] as Array)
+				note_lbl.visible = not note_lbl.text.is_empty()
+			else:
+				note_lbl.visible = false
 
 			var bg_color: Color = CAGE_PALETTE[cage_idx % CAGE_PALETTE.size()]
 			if is_conflict:

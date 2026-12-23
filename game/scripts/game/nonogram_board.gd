@@ -1,6 +1,7 @@
 class_name NonogramBoard
 extends Control
 ## Renders and manages a playable Nonogram board loaded from a .txt file.
+## Supports X memo marks for empty cells and state export/import for resuming later.
 
 signal puzzle_loaded(file_path: String)
 signal puzzle_solved()
@@ -17,6 +18,8 @@ const COLOR_FILLED_FIXED := Color(0.76, 0.80, 0.90, 1.0)
 const COLOR_FILLED_PLAYER := Color(0.29, 0.72, 0.98, 1.0)
 const COLOR_EMPTY_FIXED := Color(0.11, 0.12, 0.17, 1.0)
 const COLOR_EMPTY_EDITABLE := Color(0.16, 0.18, 0.25, 1.0)
+const COLOR_MARK_BG := Color(0.21, 0.19, 0.24, 1.0)
+const COLOR_TEXT_MARK := Color(0.86, 0.74, 0.50, 0.95)
 const COLOR_BORDER_FIXED := Color(0.24, 0.27, 0.36, 1.0)
 const COLOR_BORDER_EDITABLE := Color(0.95, 0.84, 0.56, 0.9)
 
@@ -24,7 +27,9 @@ var _size: int = 0
 var _solution: Array = []
 var _preset: Array = []
 var _state: Array = []
+var _marks: Array = []
 var _cell_buttons: Array = []
+var _note_mode: bool = false
 var _is_solved: bool = false
 var _frame: PanelContainer
 
@@ -38,16 +43,20 @@ func load_puzzle_file(file_path: String) -> bool:
 	_solution = data["solution"]
 	_preset = data["preset"]
 	_state.clear()
+	_marks.clear()
 
 	for r in range(_size):
 		var row: Array[int] = []
+		var mark_row: Array[int] = []
 		for c in range(_size):
 			var p := str(_preset[r][c])
 			if p == "1":
 				row.append(1)
 			else:
 				row.append(0)
+			mark_row.append(0)
 		_state.append(row)
+		_marks.append(mark_row)
 
 	_is_solved = false
 	_rebuild_board_ui()
@@ -56,18 +65,30 @@ func load_puzzle_file(file_path: String) -> bool:
 	return true
 
 
+func set_note_mode(enabled: bool) -> void:
+	_note_mode = enabled
+
+
+func is_note_mode() -> bool:
+	return _note_mode
+
+
 func is_solved() -> bool:
 	return _is_solved
 
 
 func export_state() -> Dictionary:
 	var saved_state: Array = []
+	var saved_marks: Array = []
 	for r in range(_size):
 		var row: Array[int] = []
+		var mark_row: Array[int] = []
 		for c in range(_size):
 			row.append(int(_state[r][c]))
+			mark_row.append(int(_marks[r][c]))
 		saved_state.append(row)
-	return {"state": saved_state}
+		saved_marks.append(mark_row)
+	return {"state": saved_state, "marks": saved_marks}
 
 
 func import_state(data: Dictionary) -> void:
@@ -79,7 +100,13 @@ func import_state(data: Dictionary) -> void:
 			for c in range(_size):
 				if str(_preset[r][c]) == "?":
 					_state[r][c] = 1 if int(saved_state[r][c]) == 1 else 0
-		_refresh_visuals()
+	var saved_marks: Variant = data.get("marks", [])
+	if typeof(saved_marks) == TYPE_ARRAY and (saved_marks as Array).size() == _size:
+		for r in range(_size):
+			for c in range(_size):
+				if str(_preset[r][c]) == "?":
+					_marks[r][c] = 1 if int(saved_marks[r][c]) == 1 else 0
+	_refresh_visuals()
 
 
 func _rebuild_board_ui() -> void:
@@ -158,8 +185,17 @@ func _on_cell_pressed(row: int, col: int) -> void:
 	if str(_preset[row][col]) != "?":
 		return
 
+	if _note_mode:
+		_state[row][col] = 0
+		var new_mark := 0 if int(_marks[row][col]) == 1 else 1
+		_marks[row][col] = new_mark
+		_refresh_visuals()
+		state_modified.emit()
+		return
+
 	var new_val := 0 if int(_state[row][col]) == 1 else 1
 	_state[row][col] = new_val
+	_marks[row][col] = 0
 	_refresh_visuals()
 	if new_val != int(_solution[row][col]):
 		wrong_input.emit()
@@ -177,6 +213,7 @@ func _refresh_visuals() -> void:
 			var p := str(_preset[r][c])
 			var filled := int(_state[r][c]) == 1
 			var editable := (p == "?")
+			var marked := editable and not filled and int(_marks[r][c]) == 1
 
 			var bg_color := COLOR_EMPTY_FIXED
 			var border_color := COLOR_BORDER_FIXED
@@ -185,11 +222,16 @@ func _refresh_visuals() -> void:
 			if filled:
 				bg_color = COLOR_FILLED_PLAYER if editable else COLOR_FILLED_FIXED
 			elif editable:
-				bg_color = COLOR_EMPTY_EDITABLE
+				bg_color = COLOR_MARK_BG if marked else COLOR_EMPTY_EDITABLE
 				border_color = COLOR_BORDER_EDITABLE
 				border_width = 3
 
-			btn.text = "?" if (editable and not filled) else ""
+			if marked:
+				btn.text = "×"
+			elif editable and not filled:
+				btn.text = "?"
+			else:
+				btn.text = ""
 
 			var style := StyleBoxFlat.new()
 			style.bg_color = bg_color
@@ -200,7 +242,7 @@ func _refresh_visuals() -> void:
 			btn.add_theme_stylebox_override("hover", style)
 			btn.add_theme_stylebox_override("pressed", style)
 			btn.add_theme_stylebox_override("focus", style)
-			btn.add_theme_color_override("font_color", Color(0.95, 0.84, 0.56, 1.0))
+			btn.add_theme_color_override("font_color", COLOR_TEXT_MARK if marked else Color(0.95, 0.84, 0.56, 1.0))
 
 
 func _check_solved() -> bool:
