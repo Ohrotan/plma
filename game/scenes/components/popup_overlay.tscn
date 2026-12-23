@@ -1,0 +1,199 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/popup_overlay.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_character"]
+bg_color = Color(0.13, 0.15, 0.21, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.89, 0.31, 0.35, 0.85)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.13, 0.14, 0.20, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.36, 0.48, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hold_btn"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.38, 0.32, 0.16, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.84, 0.56, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dev_pass"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.16, 0.36, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.72, 0.46, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="PopupOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="StickerLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PopupRoot" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="PopupRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.065, 0.09, 0.98)
+
+[node name="SafeMargin" type="MarginContainer" parent="PopupRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 72
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 72
+
+[node name="Layout" type="VBoxContainer" parent="PopupRoot/SafeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="HeaderRow" type="HBoxContainer" parent="PopupRoot/SafeMargin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="CharacterFrame" type="PanelContainer" parent="PopupRoot/SafeMargin/Layout/HeaderRow"]
+custom_minimum_size = Vector2(124, 148)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_character")
+
+[node name="CharacterLabel" type="Label" parent="PopupRoot/SafeMargin/Layout/HeaderRow/CharacterFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.60, 0.64, 0.74, 1)
+theme_override_font_sizes/font_size = 18
+text = "캐릭터 영역"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DialoguePanel" type="PanelContainer" parent="PopupRoot/SafeMargin/Layout/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+
+[node name="DialogueLabel" type="Label" parent="PopupRoot/SafeMargin/Layout/HeaderRow/DialoguePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.98, 1)
+theme_override_font_sizes/font_size = 26
+text = ""
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="PopupRoot/SafeMargin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="HoldButton" type="Button" parent="PopupRoot/SafeMargin/Layout/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_hold_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hold_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hold_btn")
+theme_override_styles/focus = SubResource("StyleBoxFlat_hold_btn")
+text = "미루기"
+
+[node name="DevPassButton" type="Button" parent="PopupRoot/SafeMargin/Layout/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_dev_pass")
+theme_override_styles/hover = SubResource("StyleBoxFlat_dev_pass")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_dev_pass")
+theme_override_styles/focus = SubResource("StyleBoxFlat_dev_pass")
+text = "dev 통과"
+
+[node name="GameSection" type="VBoxContainer" parent="PopupRoot/SafeMargin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="HintLabel" type="Label" parent="PopupRoot/SafeMargin/Layout/GameSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.79, 0.88, 1)
+theme_override_font_sizes/font_size = 24
+text = "단어를 드래그해 순서를 맞추세요"
+horizontal_alignment = 1
+
+[node name="GameHost" type="CenterContainer" parent="PopupRoot/SafeMargin/Layout/GameSection"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3

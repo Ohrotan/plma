@@ -1,0 +1,18 @@
+{
+  "stage_time_limit_seconds": 10.0,
+  "popup_min_delay_seconds": 1.0,
+  "popup_max_delay_seconds": 3.0,
+  "overheat_min": 0,
+  "overheat_max": 100,
+  "overheat_tick_interval_seconds": 3.0,
+  "overheat_tick_amount": 1,
+  "state_calm_max": 39,
+  "state_warmup_max": 69,
+  "state_overheat_max": 89,
+  "popup_solve_overheat_delta": -5,
+  "deferred_overheat_speed_bonus_per_item": 0.10,
+  "main_game_timeout_overheat_penalty": 5,
+  "overheat_crisis_blackout_seconds": 1.0,
+  "overheat_crisis_resume_value": 70,
+  "alignment_tolerance_degrees": 5.0
+}
