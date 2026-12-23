@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bjv4388l5uug3"]
 
-[ext_resource type="Script" path="res://scripts/screens/title_screen.gd" id="1"]
+[ext_resource type="Script" uid="uid://dtcepuaqmo2fi" path="res://scripts/screens/title_screen.gd" id="1"]
 
-[node name="TitleScreen" type="Control"]
+[node name="TitleScreen" type="Control" unique_id=915774376]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=473444994]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,7 +20,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.07, 0.075, 0.1, 1)
 
-[node name="SafeMargin" type="MarginContainer" parent="."]
+[node name="SafeMargin" type="MarginContainer" parent="." unique_id=1457849456]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,15 +32,15 @@ theme_override_constants/margin_top = 120
 theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 140
 
-[node name="Layout" type="VBoxContainer" parent="SafeMargin"]
+[node name="Layout" type="VBoxContainer" parent="SafeMargin" unique_id=299505567]
 layout_mode = 2
 theme_override_constants/separation = 32
 
-[node name="TopSpacer" type="Control" parent="SafeMargin/Layout"]
+[node name="TopSpacer" type="Control" parent="SafeMargin/Layout" unique_id=1620133401]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="TitleLabel" type="Label" parent="SafeMargin/Layout"]
+[node name="TitleLabel" type="Label" parent="SafeMargin/Layout" unique_id=1728973257]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.96, 0.98, 1)
@@ -50,22 +50,22 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="MiddleSpacer" type="Control" parent="SafeMargin/Layout"]
+[node name="MiddleSpacer" type="Control" parent="SafeMargin/Layout" unique_id=1241017000]
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 2.0
 
-[node name="StartButtonWrapper" type="CenterContainer" parent="SafeMargin/Layout"]
+[node name="StartButtonWrapper" type="CenterContainer" parent="SafeMargin/Layout" unique_id=1360656653]
 layout_mode = 2
 
-[node name="StartButton" type="Button" parent="SafeMargin/Layout/StartButtonWrapper"]
+[node name="StartButton" type="Button" parent="SafeMargin/Layout/StartButtonWrapper" unique_id=401979084]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 96)
 layout_mode = 2
 theme_override_font_sizes/font_size = 38
 text = "Start"
 
-[node name="BottomSpacer" type="Control" parent="SafeMargin/Layout"]
+[node name="BottomSpacer" type="Control" parent="SafeMargin/Layout" unique_id=1660752555]
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.4

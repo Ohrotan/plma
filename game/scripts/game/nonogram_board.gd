@@ -4,6 +4,8 @@ extends Control
 
 signal puzzle_loaded(file_path: String)
 signal puzzle_solved()
+signal wrong_input()
+signal state_modified()
 
 const NonogramLoaderScript := preload("res://scripts/game/nonogram_loader.gd")
 
@@ -56,6 +58,28 @@ func load_puzzle_file(file_path: String) -> bool:
 
 func is_solved() -> bool:
 	return _is_solved
+
+
+func export_state() -> Dictionary:
+	var saved_state: Array = []
+	for r in range(_size):
+		var row: Array[int] = []
+		for c in range(_size):
+			row.append(int(_state[r][c]))
+		saved_state.append(row)
+	return {"state": saved_state}
+
+
+func import_state(data: Dictionary) -> void:
+	if data.is_empty() or _preset.is_empty():
+		return
+	var saved_state: Variant = data.get("state", [])
+	if typeof(saved_state) == TYPE_ARRAY and (saved_state as Array).size() == _size:
+		for r in range(_size):
+			for c in range(_size):
+				if str(_preset[r][c]) == "?":
+					_state[r][c] = 1 if int(saved_state[r][c]) == 1 else 0
+		_refresh_visuals()
 
 
 func _rebuild_board_ui() -> void:
@@ -134,8 +158,12 @@ func _on_cell_pressed(row: int, col: int) -> void:
 	if str(_preset[row][col]) != "?":
 		return
 
-	_state[row][col] = 0 if int(_state[row][col]) == 1 else 1
+	var new_val := 0 if int(_state[row][col]) == 1 else 1
+	_state[row][col] = new_val
 	_refresh_visuals()
+	if new_val != int(_solution[row][col]):
+		wrong_input.emit()
+	state_modified.emit()
 
 	if _check_solved():
 		_is_solved = true

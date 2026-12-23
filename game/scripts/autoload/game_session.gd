@@ -51,6 +51,7 @@ var held_stickers: Array[Dictionary] = []
 
 var _overheat_elapsed: float = 0.0
 var _cleared: Dictionary = {}
+var _saved_game_states: Dictionary = {}
 var _next_sticker_id: int = 1
 var _rng := RandomNumberGenerator.new()
 
@@ -132,6 +133,10 @@ func apply_popup_solved_reward() -> void:
 	add_overheat(GameRulesScript.get_popup_solve_overheat_delta())
 
 
+func apply_wrong_input_penalty() -> void:
+	add_overheat(GameRulesScript.get_main_game_wrong_input_overheat_penalty())
+
+
 func resume_from_crisis() -> void:
 	if not is_crisis_active:
 		return
@@ -176,6 +181,20 @@ func get_held_stickers() -> Array[Dictionary]:
 	return held_stickers
 
 
+func save_game_state(game_id: int, state: Dictionary) -> void:
+	_saved_game_states[game_id] = state.duplicate(true)
+
+
+func load_game_state(game_id: int) -> Dictionary:
+	if not _saved_game_states.has(game_id):
+		return {}
+	return (_saved_game_states[game_id] as Dictionary).duplicate(true)
+
+
+func clear_game_state(game_id: int) -> void:
+	_saved_game_states.erase(game_id)
+
+
 func is_game_cleared(game_id: int) -> bool:
 	return bool(_cleared.get(game_id, false))
 
@@ -193,6 +212,7 @@ func pass_current_game() -> void:
 
 	stop_stage_timer()
 	_cleared[current_game] = true
+	clear_game_state(current_game)
 
 	if are_all_games_cleared():
 		is_run_active = false
@@ -266,6 +286,7 @@ func _reset_progress() -> void:
 	is_popup_open = false
 	is_crisis_active = false
 	held_stickers.clear()
+	_saved_game_states.clear()
 	_next_sticker_id = 1
 	_cleared.clear()
 	for game_id in MINI_GAMES:
@@ -292,7 +313,7 @@ func _pick_random_unpassed_game(exclude_game: int) -> int:
 func _navigate_to_game(game_id: int) -> void:
 	match game_id:
 		MiniGame.SUDOKU:
-			SceneRouter.go_to_game()
+			SceneRouter.go_to_sudoku()
 		MiniGame.KENKEN:
 			SceneRouter.go_to_kenken()
 		MiniGame.NONOGRAM:

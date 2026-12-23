@@ -12,7 +12,8 @@
   "popup_solve_overheat_delta": -5,
   "deferred_overheat_speed_bonus_per_item": 0.10,
   "main_game_timeout_overheat_penalty": 5,
+  "main_game_wrong_input_overheat_penalty": 5,
   "overheat_crisis_blackout_seconds": 1.0,
   "overheat_crisis_resume_value": 70,
-  "alignment_tolerance_degrees": 5.0
+  "alignment_tolerance_degrees": 3.0
 }

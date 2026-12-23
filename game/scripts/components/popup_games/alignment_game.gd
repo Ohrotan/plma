@@ -36,6 +36,7 @@ func get_payload() -> Dictionary:
 func setup(payload: Dictionary, rng: RandomNumberGenerator) -> void:
 	custom_minimum_size = Vector2(560, 440)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_tolerance_degrees = GameRulesScript.get_alignment_tolerance_degrees()
 	_is_completed = false

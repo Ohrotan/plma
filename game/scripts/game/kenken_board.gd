@@ -4,6 +4,8 @@ extends Control
 
 signal puzzle_loaded(file_path: String)
 signal puzzle_solved()
+signal cell_changed(row: int, col: int, value: int, is_wrong: bool)
+signal state_modified()
 
 const KenKenLoaderScript := preload("res://scripts/game/kenken_loader.gd")
 
@@ -95,6 +97,28 @@ func get_board_size() -> int:
 	return _size
 
 
+func export_state() -> Dictionary:
+	var saved_grid: Array = []
+	for r in range(_size):
+		var row: Array[int] = []
+		for c in range(_size):
+			row.append(int(_grid[r][c]))
+		saved_grid.append(row)
+	return {"grid": saved_grid}
+
+
+func import_state(state: Dictionary) -> void:
+	if state.is_empty() or _given_grid.is_empty():
+		return
+	var saved_grid: Variant = state.get("grid", [])
+	if typeof(saved_grid) == TYPE_ARRAY and (saved_grid as Array).size() == _size:
+		for r in range(_size):
+			for c in range(_size):
+				if int(_given_grid[r][c]) == 0:
+					_grid[r][c] = int(saved_grid[r][c])
+		_refresh_visuals()
+
+
 func input_number(number: int) -> void:
 	if _is_solved or _selected_row < 0 or _selected_col < 0:
 		return
@@ -106,7 +130,14 @@ func input_number(number: int) -> void:
 		return
 
 	_grid[_selected_row][_selected_col] = sanitized
+	var is_wrong := false
+	if sanitized != 0:
+		var cage_idx := int(_cell_cage_index[_selected_row][_selected_col])
+		var cage: Dictionary = _cages[cage_idx]
+		is_wrong = _has_row_col_conflict(_selected_row, _selected_col) or (_is_cage_full(cage) and not _is_cage_satisfied(cage))
 	_refresh_visuals()
+	cell_changed.emit(_selected_row, _selected_col, sanitized, is_wrong)
+	state_modified.emit()
 
 	if _check_solved():
 		_is_solved = true
@@ -224,6 +255,14 @@ func _has_row_col_conflict(row: int, col: int) -> bool:
 		if i != row and int(_grid[i][col]) == value:
 			return true
 	return false
+
+
+func _is_cage_full(cage: Dictionary) -> bool:
+	for coord in cage["cells"]:
+		var v: Vector2i = coord
+		if int(_grid[v.x][v.y]) == 0:
+			return false
+	return true
 
 
 func _is_cage_satisfied(cage: Dictionary) -> bool:

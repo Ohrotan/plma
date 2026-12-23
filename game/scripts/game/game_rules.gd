@@ -20,6 +20,7 @@ const STATE_OVERHEAT_MAX: int = 89
 const POPUP_SOLVE_OVERHEAT_DELTA: int = -5
 const DEFERRED_OVERHEAT_SPEED_BONUS_PER_ITEM: float = 0.10
 const MAIN_GAME_TIMEOUT_OVERHEAT_PENALTY: int = 5
+const MAIN_GAME_WRONG_INPUT_OVERHEAT_PENALTY: int = 5
 const OVERHEAT_CRISIS_BLACKOUT_SECONDS: float = 1.0
 const OVERHEAT_CRISIS_RESUME_VALUE: int = 70
 const ALIGNMENT_TOLERANCE_DEGREES: float = 5.0
@@ -83,6 +84,10 @@ static func get_deferred_overheat_speed_bonus() -> float:
 
 static func get_main_game_timeout_overheat_penalty() -> int:
 	return get_int("main_game_timeout_overheat_penalty", MAIN_GAME_TIMEOUT_OVERHEAT_PENALTY)
+
+
+static func get_main_game_wrong_input_overheat_penalty() -> int:
+	return get_int("main_game_wrong_input_overheat_penalty", MAIN_GAME_WRONG_INPUT_OVERHEAT_PENALTY)
 
 
 static func get_crisis_blackout_seconds() -> float:

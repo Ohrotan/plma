@@ -15,7 +15,7 @@ func get_game_id() -> String:
 
 
 func get_hint_key() -> String:
-	return "popup.hint"
+	return "popup.word.hint"
 
 
 func get_payload() -> Dictionary:
@@ -23,14 +23,17 @@ func get_payload() -> Dictionary:
 
 
 func setup(payload: Dictionary, rng: RandomNumberGenerator) -> void:
-	custom_minimum_size = Vector2(0, 280)
+	custom_minimum_size = Vector2(560, 440)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 	if _words_container == null:
 		_words_container = HFlowContainer.new()
-		_words_container.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_words_container.add_theme_constant_override("h_separation", 14)
-		_words_container.add_theme_constant_override("v_separation", 16)
+		_words_container.set_anchors_preset(Control.PRESET_CENTER)
+		_words_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_words_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_words_container.add_theme_constant_override("h_separation", 12)
+		_words_container.add_theme_constant_override("v_separation", 14)
 		_words_container.alignment = FlowContainer.ALIGNMENT_CENTER
 		add_child(_words_container)
 

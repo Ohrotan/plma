@@ -14,7 +14,7 @@ func get_game_id() -> String:
 
 
 func get_hint_key() -> String:
-	return "popup.hint"
+	return "popup.word.hint"
 
 
 func get_payload() -> Dictionary:

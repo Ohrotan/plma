@@ -3,7 +3,7 @@ extends Node
 
 const TITLE_SCENE := "res://scenes/screens/title_screen.tscn"
 const INTRO_SCENE := "res://scenes/screens/intro_screen.tscn"
-const SUDOKU_SCENE := "res://scenes/screens/game_screen.tscn"
+const SUDOKU_SCENE := "res://scenes/screens/sudoku_screen.tscn"
 const KENKEN_SCENE := "res://scenes/screens/kenken_screen.tscn"
 const NONOGRAM_SCENE := "res://scenes/screens/nonogram_screen.tscn"
 const ENDING_SCENE := "res://scenes/screens/ending_screen.tscn"
@@ -19,7 +19,7 @@ func go_to_intro() -> void:
 	go_to(INTRO_SCENE)
 
 
-func go_to_game() -> void:
+func go_to_sudoku() -> void:
 	go_to(SUDOKU_SCENE)
 
 

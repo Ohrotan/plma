@@ -14,14 +14,25 @@ var _has_load_error: bool = false
 func _ready() -> void:
 	LocaleService.locale_changed.connect(_on_locale_changed)
 	kenken_board.puzzle_solved.connect(_on_puzzle_solved)
+	kenken_board.cell_changed.connect(_on_cell_changed)
+	kenken_board.state_modified.connect(_on_board_state_modified)
 
 	if not kenken_board.load_puzzle_file(puzzle_path):
 		_has_load_error = true
 		status_label.text = LocaleService.t("game.kenken.load_error")
 		return
 
+	var saved_state: Dictionary = GameSession.load_game_state(GameSession.MiniGame.KENKEN)
+	if not saved_state.is_empty():
+		kenken_board.import_state(saved_state)
+
 	_build_keypad(kenken_board.get_board_size())
 	_apply_translations()
+
+
+func _exit_tree() -> void:
+	if not _has_load_error and not kenken_board.is_solved():
+		GameSession.save_game_state(GameSession.MiniGame.KENKEN, kenken_board.export_state())
 
 
 func _build_keypad(board_size: int) -> void:
@@ -81,6 +92,15 @@ func _on_number_pressed(num: int) -> void:
 
 func _on_clear_pressed() -> void:
 	kenken_board.clear_selected_cell()
+
+
+func _on_board_state_modified() -> void:
+	GameSession.save_game_state(GameSession.MiniGame.KENKEN, kenken_board.export_state())
+
+
+func _on_cell_changed(_row: int, _col: int, value: int, is_wrong: bool) -> void:
+	if value != 0 and is_wrong:
+		GameSession.apply_wrong_input_penalty()
 
 
 func _on_puzzle_solved() -> void:

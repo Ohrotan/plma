@@ -117,7 +117,19 @@ func _open_popup(
 		target_game_id = _pick_random_game_id()
 
 	_mount_popup_game(target_game_id, forced_payload)
+	_align_below_overheat_bar()
 	popup_root.visible = true
+
+
+func _align_below_overheat_bar() -> void:
+	var hud := get_parent().find_child("GameHud", true, false)
+	if hud != null:
+		var panel := hud.find_child("OverheatPanel", true, false) as Control
+		if panel != null:
+			var top_offset := panel.get_global_rect().end.y + 8.0
+			popup_root.offset_top = maxf(0.0, top_offset - global_position.y)
+			return
+	popup_root.offset_top = 160.0
 
 
 func _mount_popup_game(game_id: String, payload: Dictionary) -> void:
